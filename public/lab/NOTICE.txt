@@ -1,0 +1,6 @@
+MuJoCo 4.1.0 WebAssembly and JavaScript bindings
+Copyright 2021 DeepMind Technologies Limited
+https://github.com/google-deepmind/mujoco
+Apache License 2.0 (see inspire/LICENSE in this directory).
+The WebAssembly binary and RM65 assets are gzip compressed for distribution.
+For the Inspire gripper mesh attribution, see inspire/SOURCE.md.

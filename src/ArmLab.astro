@@ -1,0 +1,223 @@
+---
+import RmViewer from './RmViewer.astro';
+import { Box, Play, RotateCcw } from 'lucide-astro';
+---
+<section id="lab" class="wrap">
+  <h2>Interactive Robotics Lab</h2>
+  <p class="intro-lab">Explore the RM65 in 3D or use MuJoCo to lift a cube and see how much force each jaw applies.</p>
+  <div class="modes" role="group" aria-label="Simulation mode">
+    <button aria-pressed="true" aria-controls="model" data-mode="preview">3D RM65</button>
+    <button aria-pressed="false" aria-controls="model" data-mode="physics" title="Load MuJoCo and control the gripper"><Box size={16}/>MuJoCo<small>1.8 MB</small></button>
+    <button aria-pressed="false" aria-controls="planar" data-mode="planar">2D Pick &amp; Place</button>
+  </div>
+  <div id="model" data-mode="preview"><RmViewer/></div>
+  <div id="planar" hidden>
+  <div class="lab">
+    <svg id="arm" viewBox="0 0 560 320" tabindex="0" role="group" aria-label="Interactive robot arm. Use arrow keys to move the gripper.">
+      <defs>
+        <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#c5d9f2"/>
+        </pattern>
+        <linearGradient id="metal" x2="0" y2="1">
+          <stop stop-color="white"/><stop offset="1" stop-color="#c7dcf9"/>
+        </linearGradient>
+        <g id="pivot">
+          <circle r="23" fill="url(#metal)" stroke="#193c75" stroke-width="3"/>
+          <circle r="15" fill="#175dee" stroke="#123f9d" stroke-width="2"/>
+          <circle r="6" fill="#e7f4ff"/>
+        </g>
+      </defs>
+      <rect width="560" height="320" fill="url(#dots)"/>
+      <path d="M395 50A318 318 0 0 1 457 212" fill="none" stroke="#9dbff4" stroke-dasharray="5 6"/>
+      <path d="M30 272H530" stroke="#8aaada" stroke-width="2"/>
+      <ellipse cx="140" cy="275" rx="78" ry="5" fill="#d6e5f9"/>
+      <g fill="url(#metal)" stroke="#193c75" stroke-width="3">
+        <path d="M95 265L114 235H166L185 265Z"/>
+        <rect x="80" y="261" width="120" height="12" rx="5"/>
+      </g>
+      {[260,420].map((x,i) => <g transform={`translate(${x} 272)`}>
+        <path d="M-28 0h56" stroke="#175dee" stroke-width="5"/>
+        <text y="23" fill="#46618b" font-size="14" font-weight="700" text-anchor="middle">{i ? 'B' : 'A'}</text>
+      </g>)}
+      <g id="block" transform="translate(260 256)">
+        <rect x="-16" y="-16" width="32" height="32" rx="4" fill="#ffaf45" stroke="#bd620b" stroke-width="2"/>
+        <path d="M-5 -15H5V-4L0 -7L-5 -4Z" fill="#fff2cd"/>
+      </g>
+      <g stroke-linecap="round" fill="none">
+        <defs><path id="links"/></defs>
+        <use href="#links" stroke="#193c75" stroke-width="32"/>
+        <use href="#links" stroke="#c9def9" stroke-width="26"/>
+        <use href="#links" stroke="#fff" stroke-width="15"/>
+        <use href="#links" stroke="#739fea" stroke-width="3"/>
+      </g>
+      <use href="#pivot" x="140" y="240"/>
+      <use href="#pivot" id="elbow"/>
+      <g id="hand">
+        <path d="M0 0V22" stroke="#193c75" stroke-width="13"/>
+        <rect x="-24" y="17" width="48" height="10" rx="3" fill="#175dee"/>
+        <path id="jaws" fill="none" stroke="#193c75" stroke-width="6" stroke-linejoin="round"/>
+        <circle r="15" fill="#fff" stroke="#193c75" stroke-width="3"/>
+        <circle r="7" fill="#175dee"/>
+        <circle r="26" fill="#175dee" fill-opacity=".08" stroke="#175dee" stroke-dasharray="4 4"/>
+      </g>
+    </svg>
+    <div class="controls">
+      <h3>Pick &amp; Place</h3>
+      <p>Drag the blue wrist or use the arrow keys. In this 2D simulation, inverse kinematics turns each target position into two joint angles.</p>
+      <dl>
+        <div><dt>Shoulder</dt><dd id="shoulder"></dd></div>
+        <div><dt>Elbow</dt><dd id="bend"></dd></div>
+      </dl>
+      <div class="actions">
+        <button id="run"><Play size={16} fill="currentColor"/>Run demo</button>
+        <button id="reset"><RotateCcw size={16}/>Reset</button>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+<style>
+  #lab { padding-top:48px }
+  h2 { margin-bottom:9px; font-size:clamp(23px,6.9vw,34px) }
+  .intro-lab { margin-bottom:18px; font-size:16px }
+  .modes { display:flex; gap:5px; margin-bottom:18px }
+  .modes button[aria-pressed=false] { background:#edf4ff; color:#174baf }
+  .modes small { font-weight:500; opacity:.9 }
+  @media(max-width:510px) {
+    .intro-lab { font-size:15px }
+    .modes small,.modes svg { display:none }
+    .modes button { font-size:13px; padding:11px 9px; flex:auto }
+  }
+  @media(max-width:360px) {
+    .modes button { font-size:12px; padding-inline:5px }
+  }
+  .lab { display:grid; grid-template-columns:55% 1fr; border:1px solid #d4e4f8; border-radius:18px; overflow:hidden; background:#f2f7ff }
+  #arm { width:100%; align-self:center; cursor:grab; touch-action:none; user-select:none; outline-offset:-4px }
+  #arm:active { cursor:grabbing }
+  .controls { padding:30px; background:white; border-left:1px solid var(--line) }
+  p { font-size:15px }
+  dl,.actions,button { display:flex; gap:12px }
+  dl { margin:20px 0 }
+  dl div { flex:1 }
+  dt { font-size:13px; color:#526782 }
+  dd { margin:0; font-size:24px; font-weight:700; color:var(--blue); font-variant-numeric:tabular-nums }
+  button { align-items:center; justify-content:center; gap:8px; border-radius:8px; padding:11px 16px; font:600 14px 'DM Sans Variable',sans-serif; background:var(--blue) }
+  #reset { background:#eef4ff; color:#174baf }
+  button:hover { filter:brightness(.94) }
+  @media(max-width:850px) {
+    .lab { grid-template-columns:1fr }
+    .controls { border-left:none; border-top:1px solid var(--line); padding:20px }
+  }
+</style>
+<script>
+  const arm = document.querySelector<SVGSVGElement>('#arm')!;
+  const links = arm.querySelector('#links')!;
+  const elbow = arm.querySelector('#elbow')!;
+  const hand = arm.querySelector('#hand')!;
+  const jaws = arm.querySelector('#jaws')!;
+  const block = arm.querySelector('#block')!;
+  const run = document.querySelector<HTMLButtonElement>('#run')!;
+  const shoulder = document.querySelector('#shoulder')!;
+  const bend = document.querySelector('#bend')!;
+  const home = { x: 355, y: 132 };
+  let wrist = home;
+  let station = 260;
+  let frame = 0;
+
+  function move(x: number, y: number, grip = 0) {
+    // Equal-length links. Choose the elbow above the base-to-wrist line.
+    const dx = Math.max(65, x - 140);
+    const dy = Math.min(-28, Math.max(-190, y - 240));
+    const reach = Math.hypot(dx, dy);
+    const distance = Math.min(318, reach);
+    const angle = Math.atan2(dy, dx);
+    const offset = Math.acos(distance / 318);
+    const jointX = 140 + 159 * Math.cos(angle - offset);
+    const jointY = 240 + 159 * Math.sin(angle - offset);
+    wrist = { x: 140 + dx * distance / reach, y: 240 + dy * distance / reach };
+    links.setAttribute('d', `M140 240L${jointX} ${jointY}L${wrist.x} ${wrist.y}`);
+    elbow.setAttribute('transform', `translate(${jointX} ${jointY})`);
+    hand.setAttribute('transform', `translate(${wrist.x} ${wrist.y})`);
+    const gap = 27 - 8 * grip;
+    jaws.setAttribute('d', `M-18 26L-${gap} 34v19M18 26L${gap} 34v19`);
+    shoulder.textContent = Math.round((offset - angle) * 180 / Math.PI) + '°';
+    bend.textContent = Math.round(2 * offset * 180 / Math.PI) + '°';
+    if (grip === 1) block.setAttribute('transform', `translate(${wrist.x} ${wrist.y + 44})`);
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    run.lastChild!.textContent = 'Run demo';
+    block.setAttribute('transform', `translate(${station} 256)`);
+    move(wrist.x, wrist.y);
+  }
+
+  const modes = document.querySelectorAll<HTMLButtonElement>('.modes button');
+  const model = document.getElementById('model')!;
+  for (const mode of modes) {
+    mode.onclick = () => {
+      if (mode.dataset.mode === model.dataset.mode) return;
+      if (frame) stop();
+      for (const button of modes) {
+        button.setAttribute('aria-pressed', String(button === mode));
+      }
+      model.dataset.mode = mode.dataset.mode;
+      model.hidden = mode.dataset.mode === 'planar';
+      document.getElementById('planar')!.hidden = !model.hidden;
+      model.dispatchEvent(new Event('modechange'));
+    };
+  }
+  run.onclick = () => {
+    if (frame) return stop();
+    const target = station === 260 ? 420 : 260;
+    const poses = [
+      [wrist.x, wrist.y, 0], [station, 132, 0], [station, 212, 0],
+      [station, 212, 1], [station, 132, 1], [target, 132, 1],
+      [target, 212, 1], [target, 212, 0], [target, 132, 0],
+    ];
+    run.lastChild!.textContent = 'Stop demo';
+    const start = performance.now();
+    function animate(now: number) {
+      const progress = Math.max(0, now - start) / 640;
+      const i = Math.floor(progress);
+      if (i >= poses.length - 1) {
+        station = target;
+        move(target, 132);
+        stop();
+        return;
+      }
+      const t = (1 - Math.cos(Math.PI * (progress - i))) / 2;
+      const [x, y, grip] = poses[i].map((v, j) => v + (poses[i + 1][j] - v) * t);
+      if (i >= 6) block.setAttribute('transform', `translate(${target} 256)`);
+      move(x, y, grip);
+      frame = requestAnimationFrame(animate);
+    }
+    frame = requestAnimationFrame(animate);
+  };
+  document.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
+    station = 260;
+    stop();
+    move(home.x, home.y);
+  };
+  function drag(event: PointerEvent) {
+    if (!arm.hasPointerCapture(event.pointerId)) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(arm.getScreenCTM()!.inverse());
+    move(point.x, point.y);
+  }
+  arm.onpointerdown = event => {
+    stop();
+    arm.setPointerCapture(event.pointerId);
+    drag(event);
+  };
+  arm.onpointermove = drag;
+  arm.onkeydown = event => {
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    stop();
+    const dx = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
+    const dy = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp');
+    move(wrist.x + dx * 8, wrist.y + dy * 8);
+  };
+  move(home.x, home.y);
+</script>

@@ -1,0 +1,117 @@
+---
+import { ArrowDown, ArrowUp, ChevronsRightLeft, ChevronsLeftRight, MoveLeft, MoveRight, RotateCcw, Timer } from 'lucide-astro';
+---
+<div class="physics" hidden>
+  <div class="heading">
+    <h3>Pick &amp; place</h3>
+    <button class="restart" disabled><RotateCcw size={14}/>Reset</button>
+  </div>
+  <p class="objective">Move the orange cube into the blue ring.</p>
+  <div class="feedback" role="status">
+    <span class="guide">Loading MuJoCo…</span>
+    <button hidden class="retry">Retry</button>
+  </div>
+  <fieldset disabled aria-label="Manual control">
+    <div class="axis">
+      <label for="lift">Lift target</label><output for="lift">140 mm</output>
+      <button data-height="0"><ArrowDown size={14}/>Lower</button>
+      <input id="lift" type="range" min="0" max="140" step="1" value="140" />
+      <button data-height="140"><ArrowUp size={14}/>Lift</button>
+    </div>
+    <div class="axis">
+      <label for="swing">Base rotation target</label><output for="swing">−28°</output>
+      <button data-yaw="-28"><MoveLeft size={14}/>Start</button>
+      <input id="swing" type="range" min="-28" max="28" step="1" value="-28" />
+      <button data-yaw="28">Target<MoveRight size={14}/></button>
+    </div>
+    <button class="grasp"><ChevronsRightLeft size={17}/><ChevronsLeftRight size={17}/><span>Close jaws</span></button>
+  </fieldset>
+  <div class="measurements">
+    <span>Jaw gap <b class="opening">—</b></span>
+    <span>Cube lift <b class="elevation">—</b></span>
+  </div>
+  <div class="contact" role="group" aria-label="Gripper contact and force on each pad">
+    <span class="state">—</span>
+    <span>Left <b class="left-force">—</b></span>
+    <span>Right <b class="right-force">—</b></span>
+  </div>
+</div>
+<div class="telemetry" hidden>
+  <div>
+    <div class="heading">
+      <h4>Joint angles</h4>
+      <span class="clock"><Timer size={15} aria-hidden="true"/>Sim time <b>—</b></span>
+    </div>
+    <dl class="angles">
+      {[1,2,3,4,5,6].map(n => <div><dt>J{n}</dt><dd>—</dd></div>)}
+    </dl>
+  </div>
+  <div>
+    <h4>Tool center point <span>· World frame (mm)</span></h4>
+    <dl class="position">
+      {['X','Y','Z'].map(axis => <div><dt>{axis}</dt><dd>—</dd></div>)}
+    </dl>
+  </div>
+</div>
+<style>
+  .physics { padding:26px 28px;border-left:1px solid var(--line);background:white;min-width:0 }
+  .heading,.measurements,.contact { display:flex;justify-content:space-between;align-items:center;gap:10px }
+  h3 { margin:0 }
+  button { display:flex; align-items:center; justify-content:center; gap:5px; font:650 13px 'DM Sans Variable',sans-serif; color:#174baf; background:#edf4ff; border-radius:8px; padding:9px 10px }
+  button:hover:enabled { filter:brightness(.95) }
+  button:disabled { cursor:default;opacity:.6 }
+  button.next { outline:2px solid #96bafc; outline-offset:2px }
+  button:focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+  .objective { font-size:15px;margin-top:6px }
+  .feedback { background:#f0f6ff; padding:10px 12px; margin:15px 0; display:flex; align-items:center; gap:9px; color:#154ba5; font-size:14px; font-weight:600; border-radius:10px;min-height:62px }
+  .feedback::before { content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#2370fa;box-shadow:0 0 0 4px #2370fa16 }
+  .feedback.done { background:#e7f8f1;color:#116347 }
+  .feedback.done::before { background:#16a374;box-shadow:0 0 0 4px #16a37418 }
+  .retry { background:white }
+  .retry[hidden] { display:none }
+  fieldset { border:none; margin:0; padding:0; min-width:0 }
+  .axis { display:grid; grid-template-columns:auto minmax(50px,1fr) auto; gap:7px 10px; align-items:center; margin-bottom:16px; font-size:14px; font-weight:650 }
+  .axis label { grid-column:1 / span 2 }
+  output,b { text-align:right; color:var(--blue); font-variant-numeric:tabular-nums }
+  input { width:100%; margin:0; height:32px; cursor:pointer; accent-color:var(--blue) }
+  .grasp { width:100%; padding:12px; gap:8px; font-size:15px; color:white; background:var(--blue) }
+  .grasp.closed svg:first-child,.grasp:not(.closed) svg:nth-child(2) { display:none }
+  .measurements,.contact,.clock { font-size:13px; color:#465977 }
+  .measurements { border-top:1px solid var(--line); margin-top:16px; padding-top:12px }
+  .measurements b,.contact b { margin-left:3px;white-space:nowrap }
+  .contact { margin-top:6px; flex-wrap:wrap; gap:4px 10px }
+  .state { display:flex; align-items:center; gap:6px; font-weight:650 }
+  .state::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor }
+  .state.engaged { color:#117354 }
+  .telemetry:not([hidden]) { display:grid; grid-column:1/-1; grid-template-columns:subgrid; background:#f7faff; border-top:1px solid var(--line) }
+  .telemetry > div { min-width:0; padding:16px 28px }
+  .telemetry > div + div { border-left:1px solid var(--line) }
+  .clock { display:flex; align-items:center; gap:5px }
+  h4 { margin:0; font-size:15px; letter-spacing:-.3px }
+  h4 span { font-size:13px; font-weight:500; color:#465977; letter-spacing:normal }
+  dl { margin:9px 0 0; display:grid; grid-auto-flow:column; grid-auto-columns:1fr }
+  dt { color:#526782; font-size:12px; font-weight:600 }
+  dd { margin:0; font-size:16px; font-weight:650; font-variant-numeric:tabular-nums }
+  @media(max-width:960px) {
+    .physics { padding:18px }
+    .telemetry > div { padding:14px 18px }
+    dd { font-size:14px }
+    .axis { gap:6px }
+    .axis button { padding-inline:8px }
+  }
+  @media(max-width:760px) {
+    .physics { padding:14px 16px; border-left:none; border-top:1px solid var(--line) }
+    h3 { font-size:21px }
+    .objective { margin-top:2px; font-size:14px }
+    .feedback { min-height:0; margin-block:10px; padding:8px 10px; line-height:1.35 }
+    .axis { margin-bottom:10px; row-gap:3px }
+    .measurements { margin-top:10px; padding-top:8px }
+    .contact { margin-top:3px }
+    .telemetry > div + div { border:0; padding-top:0 }
+    dl { margin-top:5px }
+  }
+  @media(max-width:390px) {
+    .contact,.measurements { font-size:12px }
+    .angles { grid-auto-flow:row; grid-template-columns:repeat(3,1fr); row-gap:6px }
+  }
+</style>

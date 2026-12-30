@@ -1,0 +1,144 @@
+---
+import joints from './rm65.json';
+import GraspPanel from './GraspPanel.astro';
+import { RotateCcw, Scan, Move3d, Layers, Play } from 'lucide-astro';
+---
+<div class="viewer">
+  <div class="stage">
+    <canvas aria-label="Interactive 3D model of the RealMan RM65, adapter plates and Inspire EG2-4C2 gripper"></canvas>
+    <fieldset class="cameras" aria-label="Camera view" disabled>
+      <div class="presets">
+        {['Arm', 'Gripper', 'Flange'].map((name, i) => (
+          <button data-view={name.toLowerCase()} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+        ))}
+      </div>
+      <button class="fit" aria-label="Reset camera" title="Reset camera"><Scan size={19}/></button>
+    </fieldset>
+    <div class="hint"><Move3d size={16}/> Drag to orbit · Pinch or scroll to zoom</div>
+    <div class="grip-actions" hidden>
+      <button data-grip="close">Close jaws</button>
+      <button data-grip="open">Open jaws</button>
+    </div>
+    <div class="assembly" hidden>
+      <div class="legend"><span>Arm plate</span><span>Gripper plate</span></div>
+      <button class="explode" aria-pressed="false"><Layers size={16}/><span>Separate plates</span></button>
+    </div>
+    <p role="status">Loading RM65…</p>
+  </div>
+  <div class="panel">
+    <h3>RealMan RM65</h3>
+    <p>Explore the six-axis arm and Inspire EG2-4C2 gripper from my MuJoCo scene.</p>
+    <fieldset class="joints" aria-label="Robot controls" disabled>
+      {joints.map(({name,limits}, i) => (
+        <label>
+          J{i+1}
+          <input type="range" name={name} aria-label={`Joint ${i+1}`} step="0.1"
+            min={Math.ceil(limits[0]*1800/Math.PI)/10} max={Math.floor(limits[1]*1800/Math.PI)/10} value="0"/>
+          <output>0°</output>
+        </label>
+      ))}
+      <label class="jaw">
+        Jaw opening
+        <output>— mm</output>
+        <input type="range" name="jaw" aria-label="Jaw opening in millimetres" min="0" step="0.1" value="0"/>
+      </label>
+      <div class="buttons">
+        <button class="motion"><Play size={15} fill="currentColor"/><span>Run demo</span></button>
+        <button class="reset"><RotateCcw size={15}/>Reset</button>
+      </div>
+    </fieldset>
+  </div>
+  <GraspPanel/>
+</div>
+<style>
+  .viewer { display:grid;grid-template-columns:59% 1fr;border:1px solid #d4e4f8;border-radius:18px;overflow:hidden }
+  .stage { position:relative; background:radial-gradient(ellipse at center,#fff,#e8f2ff); min-height:400px }
+  canvas { position:absolute; inset:0; width:100%; height:100%; cursor:grab }
+  canvas:active { cursor:grabbing }
+  fieldset { min-width:0;border:0;padding:0;margin:0 }
+  button { background:var(--blue); border-radius:8px; padding:11px 17px; display:flex;align-items:center;justify-content:center;gap:8px;font:650 14px 'DM Sans Variable',sans-serif }
+  button:enabled:hover { filter:brightness(.95) }
+  button:focus-visible,input:focus-visible { outline:2px solid var(--ink);outline-offset:2px }
+  .cameras { position:absolute; inset:16px 16px auto; display:flex; justify-content:space-between;pointer-events:none }
+  .presets,.fit,.legend,.explode { pointer-events:auto; display:flex;align-items:center; background:#fffffff5; border:1px solid #d5e4f8; box-shadow:0 2px 8px #1442890a; border-radius:11px; color:#174baf }
+  .fit { padding:9px }
+  .presets { padding:3px;gap:2px }
+  .presets button,.explode { font-size:13px; padding:8px 13px }
+  .presets button[aria-pressed=false] { background:white;color:#405779 }
+  .hint,.assembly { position:absolute; bottom:14px; left:18px;right:18px;pointer-events:none;display:flex;align-items:center;gap:7px;color:#465977;font-size:13px }
+  .assembly { justify-content:space-between;flex-wrap:wrap }
+  .grip-actions { position:absolute;bottom:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;pointer-events:none }
+  .grip-actions button { pointer-events:auto;background:white;color:#174baf;border:1px solid #d5e4f8;padding:8px 13px;font-size:13px }
+  .assembly[hidden],.hint[hidden],.grip-actions[hidden],button[hidden] { display:none }
+  .legend { padding:8px 11px; gap:14px;font-size:12px;font-weight:650;color:#405779;pointer-events:none }
+  .legend span { display:flex;align-items:center;gap:6px }
+  .legend span::before { content:"";display:block;width:9px;height:9px;border-radius:50%;background:#236bbb }
+  .legend span+span::before { background:#f39729 }
+  .stage p { position:absolute; top:44%; text-align:center; width:100%; padding:0 22px }
+  .panel { padding:26px 28px; border-left:1px solid var(--line); background:white }
+  h3 { margin-bottom:6px }
+  p { font-size:15px }
+  .joints { margin-top:13px }
+  label { display:grid; grid-template-columns:26px 1fr 54px;align-items:center;gap:10px;height:34px;font-weight:650;font-size:14px }
+  input {
+    width:100%;height:26px;margin:0;appearance:none;cursor:pointer;
+    background:linear-gradient(to right, var(--blue) var(--pct,50%), #deebfc var(--pct,50%)) center / 100% 5px no-repeat;
+  }
+  input::-webkit-slider-thumb {
+    appearance:none;width:16px;height:16px;border-radius:50%;border:3px solid var(--blue);
+    background:white;box-shadow:0 2px 5px #14428936
+  }
+  input::-moz-range-thumb {
+    width:10px;height:10px;border-radius:50%;border:3px solid var(--blue);
+    background:white;box-shadow:0 2px 5px #14428936
+  }
+  input:active::-webkit-slider-thumb { background:var(--blue) }
+  output { text-align:right;color:var(--blue);font-variant-numeric:tabular-nums }
+  .jaw { height:auto; grid-template-columns:1fr auto; margin-top:10px; border-top:1px solid var(--line); padding-top:12px; gap:6px }
+  .jaw input { grid-column:1/-1 }
+  .buttons { display:flex; gap:12px; margin-top:20px }
+  .reset { background:#edf4ff;color:#174baf }
+  .motion { min-width:142px }
+  .motion.running svg { display:none }
+  .motion.running::before { content:"";width:11px;height:11px;border-radius:2px;background:white }
+  @media(min-width:761px) and (max-width:960px) {
+    .viewer { grid-template-columns:54% 1fr }
+    .panel { padding:18px }
+  }
+  @media(max-width:960px) {
+    .assembly { justify-content:center;left:6px;right:6px }
+    .cameras { inset:12px 12px auto }
+    .presets button { padding:8px 10px }
+    .buttons { gap:8px }
+    .buttons button { padding:11px 13px }
+  }
+  @media(max-width:760px) {
+    .viewer { grid-template-columns:1fr }
+    .stage { min-height:clamp(355px,64vw,430px) }
+    :global(#model[data-mode="physics"]) .stage { min-height:clamp(265px,min(83vw,37svh),390px) }
+    .panel { border-left:none;border-top:1px solid var(--line);padding:20px }
+    .hint { font-size:12px;left:12px;right:12px;justify-content:center }
+  }
+  @media(max-width:390px) {
+    .presets button { padding:8px }
+    .buttons button { min-width:0;padding-inline:10px }
+    .assembly { flex-direction:column;bottom:8px;gap:4px }
+  }
+</style>
+<script>
+  const stage = document.querySelector<HTMLElement>('.viewer .stage')!;
+  const observer = new IntersectionObserver(async entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    const status = stage.querySelector('p')!;
+    try {
+      const { startViewer } = await import('./rm65-viewer');
+      await startViewer();
+      status.hidden = true;
+    } catch (error) {
+      console.error(error);
+      status.textContent = '3D view unavailable. Try a WebGL 2 browser or switch to 2D Pick & Place.';
+    }
+  }, { rootMargin: '250px' });
+  observer.observe(stage);
+</script>

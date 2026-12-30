@@ -1,0 +1,63 @@
+---
+import { ChevronDown, Waves } from 'lucide-astro';
+
+const results = [
+  { method: 'MLP with tracking', error: 17.02 },
+  { method: 'Three heads, single frame', error: 15.87 },
+  { method: 'Three heads with tracking', error: 15.33, highlight: true },
+];
+---
+<section id="research" class="wrap">
+  <h2>Research</h2>
+  <div class="study">
+    <div>
+      <h3><Waves size={28} aria-hidden="true"/>PourWorld</h3>
+      <p class="status">First-author manuscript in preparation</p>
+      <p>Reflections and the edges of a glass can look like a liquid surface. I track several possible heights across video frames, switching only when the evidence for another height persists.</p>
+      <p><strong>Next step</strong> · I plan to train a world model to predict the liquid level over the next few frames from past levels and the arm’s motion. The goal is to decide when to stop pouring.</p>
+      <details>
+        <summary>Method and evaluation <ChevronDown size={17} aria-hidden="true"/></summary>
+        <p>I extract features from a fixed RGB camera with a frozen DINOv2 model and pool them by image row. Three independently trained prediction heads propose candidate liquid levels. The tracker compares the evidence for these candidates over time.</p>
+        <p>The multilayer perceptron (MLP) baseline uses the same masking and tracking settings. In a separate test on three vessels unseen during training, the three-head tracker achieved a mean absolute error of 13.09 px.</p>
+      </details>
+    </div>
+    <figure>
+      <figcaption>Liquid level estimation</figcaption>
+      <p>Mean absolute error in pixels · Lower is better</p>
+      <dl>
+        {results.map(({ method, error, highlight }) => (
+          <div class:list={['result', { highlight }]} style={{ '--length': (error / 20) * 100 + '%' }}>
+            <dt>{method}</dt>
+            <dd>{error.toFixed(2)} px</dd>
+          </div>
+        ))}
+      </dl>
+      <p>672 labeled points · Mean across 6 vessels</p>
+    </figure>
+  </div>
+</section>
+<style>
+  .study { display:grid; grid-template-columns:1.14fr 1fr; gap:5%; align-items:start }
+  h3 { display:flex; align-items:center; gap:10px; font-size:28px; margin-bottom:4px }
+  h3 svg,.highlight { color:var(--blue) }
+  .status { font-size:14px; color:#1652be; font-weight:600 }
+  summary { display:flex; align-items:center; gap:6px; list-style:none; cursor:pointer; color:var(--blue); font-weight:650; font-size:15px; padding:13px 0; width:fit-content }
+  summary::-webkit-details-marker { display:none }
+  details[open] svg { transform:rotate(180deg) }
+  details p { font-size:15px }
+  figure { margin:0; border-radius:16px; border:1px solid #d4e4f8; background:#f5f9ff; padding:22px 26px }
+  figcaption { font-size:19px; font-weight:700; letter-spacing:-.4px }
+  figure p { font-size:13px }
+  dl { margin:18px 0 15px; display:grid; gap:15px }
+  .result { display:grid; grid-template-columns:1fr auto; gap:5px 12px; font-size:14px; font-weight:550 }
+  dd { margin:0; font-variant-numeric:tabular-nums; font-weight:700 }
+  .result::after { content:""; grid-column:1/-1; height:7px; border-radius:4px; background:linear-gradient(to right,var(--bar,#88afe6) var(--length),#e3ecf8 var(--length)) }
+  .highlight { font-weight:700; --bar:currentColor }
+  @media(max-width:960px) {
+    .study { grid-template-columns:1fr 1fr; gap:24px }
+    figure { padding:18px }
+  }
+  @media(max-width:760px) {
+    .study { grid-template-columns:1fr; gap:10px }
+  }
+</style>

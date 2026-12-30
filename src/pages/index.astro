@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/dm-sans';
+import { Bot, Github, ArrowUpRight, ArrowUp, Globe, CodeXml, BrainCircuit, ScanEye, Hand } from 'lucide-astro';
+import '../style.css';
+import ArmLab from '../ArmLab.astro';
+import { Image } from 'astro:assets';
+import louis from '../assets/louis.png';
+import ProjectGallery from '../ProjectGallery.astro';
+import Research from '../Research.astro';
+
+const github = 'https://github.com/Louis-24000614';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Louis Liu, undergraduate researcher in embodied AI at Nanjing University of Posts and Telecommunications. Explore PourWorld, mobile manipulation and an interactive MuJoCo lab." />
+  <title>Louis Liu | Robotics &amp; Embodied AI</title>
+</head>
+<body id="about">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#about"><Bot size={30} strokeWidth={2.3}/>Louis Liu</a>
+      <nav aria-label="Main">
+        <a href="#about" aria-current="location">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#research">Research</a>
+        <a href="#lab">Lab</a>
+        <a class="github" href={github} aria-label="Louis Liu on GitHub"><img src="/github.svg" width="19" height="19" alt="" /><span>GitHub</span><ArrowUpRight size={15}/></a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap intro">
+        <div>
+          <div class="name">
+            <h1>Louis Liu<span>.</span></h1>
+            <a class="profile-link" href={github} title="My GitHub profile" aria-label="Louis Liu on GitHub">
+              <img src="/github.svg" width="25" height="25" alt="" />
+            </a>
+          </div>
+          <p class="role">Undergraduate Researcher <span>in Embodied AI</span></p>
+          <p>I study Electronic Science and Technology at <strong>Nanjing University of Posts and Telecommunications</strong>. I lead our robotics team, <a href="https://github.com/Island-Team">Island Team</a>.</p>
+          <p>How can a robot tell when to stop pouring? In <a href="#research">PourWorld</a>, I use a single camera to track the rising liquid level in a transparent cup.</p>
+          <ul class="interests" aria-label="Research interests">
+            <li><ScanEye size={17} aria-hidden="true"/>Visual perception</li>
+            <li><Hand size={17} aria-hidden="true"/>Manipulation</li>
+            <li><BrainCircuit size={17} aria-hidden="true"/>Robot learning</li>
+          </ul>
+          <div class="links">
+            <a href="https://www.os-island.com/en/home/"><Globe size={18}/>Team website<ArrowUpRight size={16}/></a>
+            <a href="https://github.com/Island-Team"><Github size={18}/>Team GitHub<ArrowUpRight size={16}/></a>
+          </div>
+        </div>
+        <div class="portrait">
+          <Image src={louis} width={720} quality={88} loading="eager" alt="Illustrated portrait of Louis Liu" />
+        </div>
+      </div>
+    </section>
+    <section id="projects" class="wrap">
+      <h2>Robotics Projects</h2>
+      <article>
+        <ProjectGallery/>
+        <div>
+          <h3>Home Service &amp; Fire Inspection Robot</h3>
+          <p>I integrated a RealMan RM65-B arm with a Deep Robotics X30 quadruped for household tasks and fire safety inspections. I set up our open-source Aether platform to coordinate the robot’s sensors and actions.</p>
+          <div class="award">
+            <span class="medal silver" aria-hidden="true">2</span>
+            <div><strong>International Second Prize</strong> · International Embodied AI Competition, Global Developer Conference 2026</div>
+          </div>
+          <div class="award">
+            <span class="medal bronze" aria-hidden="true">3</span>
+            <div><strong>National Third Prize</strong> · RoboCup China, RoboCup@Home</div>
+          </div>
+          <div class="repos">
+            <a href="https://github.com/Island-Team/isos-aether"><CodeXml/>ISOS Aether</a>
+            <a href="https://github.com/Ashex-x/Radish"><Github/>RoboCup collaboration</a>
+          </div>
+        </div>
+      </article>
+      <article>
+        <video autoplay muted loop playsinline controls preload="metadata" poster="/tea.jpg" src="/tea-demo.mp4"
+          aria-label="A robotic arm picks up a teapot and pours tea into a cup"></video>
+        <div>
+          <h3>Robotic Tea Pouring</h3>
+          <p>Our robot uses RGB-D vision to locate the teapot and cups. It turns a spoken request into a sequence of movements, from grasping the pot to tilting it over each cup and setting it back down.</p>
+          <div class="award">
+            <span class="medal silver" aria-hidden="true">2</span>
+            <div><strong>National Second Prize</strong> · China Robot and Artificial Intelligence Competition (CRAIC)</div>
+          </div>
+          <div class="repos"><a href="https://github.com/Louis-24000614/Tea"><Github/>Tea on GitHub</a></div>
+        </div>
+      </article>
+    </section>
+    <Research/>
+    <ArmLab/>
+  </main>
+  <footer class="wrap">© 2026 Louis Liu<a href="#about">Back to top <ArrowUp size={16}/></a></footer>
+  <script>
+    const links = document.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]');
+    function updateNav() {
+      const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      let active = '#about';
+      if (document.querySelector('#projects')!.getBoundingClientRect().top < 145) active = '#projects';
+      if (document.querySelector('#research')!.getBoundingClientRect().top < 145) active = '#research';
+      if (bottom || document.querySelector('#lab')!.getBoundingClientRect().top < 145) active = '#lab';
+      for (const link of links) {
+        if (link.hash === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+---
+import { getImage } from 'astro:assets';
+import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-astro';
+import x30 from './assets/x30.jpg';
+import island from './assets/robocup-island.jpg';
+import njupt from './assets/robocup-njupt.jpg';
+
+const photos = await Promise.all([
+  {
+    src: x30,
+    title: 'X30 with a RealMan RM65-B arm',
+    alt: 'A depth camera and RealMan arm mounted on the X30 quadruped in our lab',
+  },
+  {
+    src: island,
+    title: 'Island Team at RoboCup China Open 2026',
+    detail: 'Team Lead · Nanjing University of Posts and Telecommunications',
+    alt: 'Island Team on stage with our team flag and X30 robot at RoboCup China Open 2026',
+  },
+  {
+    src: njupt,
+    title: 'NJUPT at RoboCup China Open 2026',
+    alt: 'Our RoboCup team with the Nanjing University of Posts and Telecommunications flag and quadruped',
+  },
+].map(async photo => ({
+  ...photo,
+  preview: (await getImage({src: photo.src, width: 900, format: 'webp', quality: 84})).src,
+})));
+---
+<figure class="gallery" aria-label="X30 and RoboCup team photos" aria-roledescription="carousel">
+  <button class="enlarge" aria-label="Enlarge photo" aria-haspopup="dialog">
+    {photos.map(({src, preview, alt, title, detail}, i) =>
+      <img src={preview} alt={alt} data-full={src.src} data-title={title} aria-hidden={i !== 0}
+        data-detail={detail} loading="lazy" decoding="async" draggable="false" />
+    )}
+    <span><Expand size={16}/></span>
+  </button>
+  <div class="strip">
+    <button class="arrow" data-step="-1" aria-label="Previous photo"><ChevronLeft size={20}/></button>
+    <div class="thumbs">
+      {photos.map(({preview,title},i) =>
+        <button aria-label={`Show ${title}`} aria-pressed={i === 0}>
+          <img src={preview} alt="" draggable="false" loading="lazy" />
+        </button>
+      )}
+    </div>
+    <button class="arrow" data-step="1" aria-label="Next photo"><ChevronRight size={20}/></button>
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">{photos[0].title}</figcaption>
+  <dialog aria-label="Enlarged project photos">
+    <button class="close" aria-label="Close photo"><X size={21}/></button>
+    <img class="full" alt="" draggable="false" />
+    <div class="controls">
+      <button class="arrow" data-step="-1" aria-label="Previous photo"><ChevronLeft/></button>
+      <div aria-live="polite" aria-atomic="true" class="caption"><span></span><small></small></div>
+      <button class="arrow" data-step="1" aria-label="Next photo"><ChevronRight/></button>
+    </div>
+  </dialog>
+</figure>
+<style>
+  .gallery { min-width:0; margin:0 }
+  button:focus-visible { outline:3px solid var(--blue);outline-offset:3px }
+  .enlarge,.full { touch-action:pan-y pinch-zoom;user-select:none }
+  .enlarge { display:block;position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:15px;cursor:zoom-in;background:#eaf1fa }
+  .enlarge img,.thumbs img { display:block;width:100%;height:100%;object-fit:cover }
+  .enlarge img { position:absolute;inset:0;transition:opacity .24s }
+  .enlarge img[aria-hidden=true] { opacity:0 }
+  .enlarge img:first-child { object-position:50% 44% }
+  .enlarge span,.arrow,.close { display:grid;place-items:center;border-radius:50%;width:36px;height:36px;flex:none }
+  .enlarge span,.close { position:absolute;right:12px;top:12px;background:#0d1933ac }
+  .strip,.thumbs,.controls { display:flex;align-items:center;justify-content:space-between;gap:8px }
+  .strip { margin:12px 0 8px }
+  .arrow { background:#f1f6ff;color:#174baf }
+  .arrow:hover,.enlarge:hover span { background:var(--blue);color:white }
+  .thumbs { width:min(65%,226px) }
+  .thumbs button { flex:1;min-width:0;aspect-ratio:1.5;padding:2px;border:2px solid transparent;background:white;border-radius:9px }
+  .thumbs img { border-radius:5px }
+  .thumbs button:hover { border-color:#b8d2ff }
+  .thumbs button[aria-pressed=true] { border-color:var(--blue) }
+  figcaption { color:#465977;font-weight:550;text-align:center;font-size:14px;line-height:1.45;text-wrap:balance }
+  dialog { padding:0;border:none;background:transparent;color:white;max-width:96vw;max-height:96dvh }
+  dialog::backdrop { background:#051429ed }
+  .full { display:block;max-width:94vw;max-height:calc(94dvh - 92px);margin:auto;border-radius:12px }
+  .controls { margin:12px auto 0;max-width:620px;min-width:min(92vw,400px);padding:4px }
+  .controls .arrow,.close { background:#122442d9;color:white;border:1px solid #ffffff54;width:40px;height:40px }
+  .close:hover,.controls .arrow:hover { background:var(--blue) }
+  .caption { font-size:15px;font-weight:550;text-align:center;text-wrap:balance }
+  .caption small:not(:empty) { display:block;color:#c7d8f3;line-height:1.4;margin-top:3px }
+  @media(max-width:540px) {
+    .full { max-height:calc(94dvh - 132px) }
+    .caption { font-size:14px }
+  }
+  @media(min-width:681px) and (max-width:940px) {
+    figcaption { min-height:2.9em }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .enlarge img { transition:none }
+  }
+</style>
+<script>
+  const gallery = document.querySelector<HTMLElement>('.gallery')!;
+  const enlarge = gallery.querySelector<HTMLButtonElement>('.enlarge')!;
+  const photos = Array.from(enlarge.querySelectorAll('img'));
+  const thumbs = gallery.querySelectorAll<HTMLButtonElement>('.thumbs button');
+  const caption = gallery.querySelector('figcaption')!;
+  const dialog = gallery.querySelector('dialog')!;
+  const full = dialog.querySelector('img')!;
+  const fullCaption = dialog.querySelector('.caption span')!;
+  const detail = dialog.querySelector('small')!;
+  let current = 0;
+
+  function show(index: number) {
+    current = (index + photos.length) % photos.length;
+    photos.forEach((photo, i) => {
+      photo.setAttribute('aria-hidden', String(i !== current));
+      thumbs[i].setAttribute('aria-pressed', String(i === current));
+    });
+    const image = photos[current];
+    caption.textContent = image.dataset.title!;
+    if (dialog.open) {
+      full.alt = image.alt;
+      full.src = image.dataset.full!;
+      fullCaption.textContent = `${current + 1} / ${photos.length} · ${image.dataset.title}`;
+      detail.textContent = image.dataset.detail ?? '';
+    }
+  }
+
+  thumbs.forEach((thumb, i) => thumb.onclick = () => show(i));
+  for (const button of gallery.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+    button.onclick = () => show(current + Number(button.dataset.step));
+  }
+  gallery.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(current + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+
+  // Swipes and mouse drags switch photos. A tap opens the original.
+  let swiped = false;
+  for (const surface of [enlarge, full]) {
+    let x = 0, y = 0;
+    surface.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      swiped = false;
+      x = event.clientX;
+      y = event.clientY;
+      surface.setPointerCapture(event.pointerId);
+    };
+    surface.onpointerup = event => {
+      if (!surface.hasPointerCapture(event.pointerId)) return;
+      const dx = event.clientX - x;
+      if (Math.abs(dx) > Math.max(36, Math.abs(event.clientY - y))) {
+        swiped = true;
+        show(current + (dx < 0 ? 1 : -1));
+      }
+    };
+  }
+  enlarge.onclick = event => {
+    if (event.detail && swiped) return;
+    dialog.showModal();
+    show(current);
+  };
+  dialog.querySelector('button.close')!.addEventListener('click', () => dialog.close());
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+</script>

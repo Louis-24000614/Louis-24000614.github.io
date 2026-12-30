@@ -1,0 +1,1 @@
+{"name":"louis-portfolio","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview","test":"node --test test/physics.mjs"},"dependencies":{"@fontsource-variable/dm-sans":"^5.2.0","@mujoco/mujoco":"4.1.0","astro":"^5.16.0","lucide-astro":"^0.548.0","three":"^0.180.0"}}
