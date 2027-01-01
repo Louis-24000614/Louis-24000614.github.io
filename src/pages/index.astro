@@ -1,12 +1,14 @@
 ---
 import '@fontsource-variable/dm-sans';
-import { Bot, Layers, ChevronDown, Github, ArrowUpRight, ArrowUp, Globe, CodeXml, BrainCircuit, ScanEye, Hand, Cpu } from 'lucide-astro';
+import { Bot, Github, ArrowUpRight, ArrowUp, Globe, CodeXml, BrainCircuit, ScanEye, Hand, Cpu } from 'lucide-astro';
 import '../style.css';
 import ArmLab from '../ArmLab.astro';
 import { Image } from 'astro:assets';
 import louis from '../assets/louis.png';
 import ProjectGallery from '../ProjectGallery.astro';
 import RobotDetails from '../RobotDetails.astro';
+import ProjectToggle from '../ProjectToggle.astro';
+import ProjectDiagram from '../ProjectDiagram.astro';
 import ProjectViewer from '../ProjectViewer.astro';
 import Research from '../Research.astro';
 
@@ -78,16 +80,14 @@ const github = 'https://github.com/Louis-24000614';
             <div><strong>National Third Prize</strong> · RoboCup China, RoboCup@Home</div>
           </div>
           <div class="repos">
-            <button id="robot-toggle" class="project-action" type="button" aria-controls="robot-details" aria-expanded="false">
-              <Layers aria-hidden="true"/><span>See how it works</span><ChevronDown aria-hidden="true"/>
-            </button>
+            <ProjectToggle project="robot"/>
             <a href="https://github.com/Island-Team/isos-aether"><CodeXml/>IslandOS</a>
             <a href="https://github.com/Ashex-x/Radish"><Github/>RoboCup code</a>
           </div>
         </div>
         <RobotDetails/>
       </article>
-      <article>
+      <article class="tea">
         <video autoplay muted loop playsinline controls preload="metadata" poster="/tea.jpg" src="/tea-demo.mp4"
           aria-label="A robotic arm picks up a teapot and pours tea into a cup"></video>
         <div>
@@ -98,12 +98,14 @@ const github = 'https://github.com/Louis-24000614';
             <div><strong>National Second Prize</strong> · China Robot and Artificial Intelligence Competition (CRAIC)</div>
           </div>
           <div class="repos">
-            <a class="project-action" href="/robot/Tea.svg" aria-haspopup="dialog" data-title="Robotic Tea Pouring"
-              data-alt="RGB-D vision locates the tea set. Vosk and DeepSeek turn speech into a plan for timed pouring, a three-cup sweep or three learned nods.">
-              <Layers aria-hidden="true"/>System diagram
-            </a>
+            <ProjectToggle project="tea"/>
             <a href="https://github.com/Louis-24000614/Tea"><Github/>Tea on GitHub</a>
           </div>
+        </div>
+        <div id="tea-details" hidden>
+          <h4>System diagram</h4>
+          <ProjectDiagram title="Robotic Tea Pouring" full="/robot/Tea.svg"
+            alt="RGB-D vision locates the tea set. Vosk and DeepSeek turn speech into a plan for timed pouring, a three-cup sweep or three learned nods." />
         </div>
       </article>
     </section>
@@ -131,23 +133,16 @@ const github = 'https://github.com/Louis-24000614';
 </body>
 </html>
 <style>
-  #projects .home-robot { row-gap:0 }
+  #projects .home-robot, #projects .tea { row-gap:0 }
   .home-robot p { text-wrap:pretty }
-  .repos .project-action {
-    display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    padding:11px 15px; background:var(--blue); color:white; border-radius:9px;
-    font:650 15px/1.4 'DM Sans Variable',sans-serif; box-shadow:0 3px 8px #175dee18;
-  }
-  .repos .project-action:hover { text-decoration:none; background:#104ecf }
-  #robot-toggle :global(svg:last-child) { width:16px; height:16px }
-  #robot-toggle[aria-expanded=true] :global(svg:last-child) { transform:rotate(180deg) }
+  #tea-details { grid-column:1/-1; margin-top:22px; min-width:0 }
+  #tea-details h4 { margin:0; padding:13px 0; border-bottom:1px solid #d6e2f2; color:var(--blue); font-size:17px; font-weight:650 }
   @media(max-width:1040px) {
     .home-robot .repos { gap:12px 16px }
-    .repos .project-action { font-size:14px; padding:10px 12px }
   }
   @media(max-width:680px) {
-    #projects .home-robot { row-gap:18px }
+    #projects .home-robot, #projects .tea { row-gap:18px }
     .home-robot .repos { justify-content:space-between }
-    .repos .project-action { width:100% }
+    #tea-details { margin-top:0 }
   }
 </style>

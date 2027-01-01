@@ -1,0 +1,21 @@
+---
+import { Expand } from 'lucide-astro';
+
+interface Props { title: string; full: string; preview?: string; alt: string }
+const { title, full, preview = full, alt } = Astro.props;
+---
+<button class="diagram" type="button" aria-haspopup="dialog" data-title={title} data-full={full}>
+  <img width="1632" height="918" src={preview} loading="lazy" decoding="async" alt={alt} />
+  <span>Enlarge diagram <Expand size={17}/></span>
+</button>
+
+<style>
+  .diagram { display:block; color:var(--blue); background:transparent; font:600 15px/1.4 'DM Sans Variable',sans-serif; width:100%; margin:20px auto 14px; border:1px solid var(--line); border-radius:13px; overflow:hidden; cursor:zoom-in; text-align:right }
+  .diagram img { display:block; width:100%; height:auto }
+  .diagram span { display:flex; justify-content:flex-end; align-items:center; gap:7px; background:#f5f9ff; padding:9px 16px; font-size:14px }
+  .diagram:hover { border-color:#85b4ff }
+  .diagram:focus-visible { outline:3px solid #79a7f5; outline-offset:3px }
+  @media(max-width:680px) {
+    .diagram { margin:14px auto; border-radius:9px }
+  }
+</style>

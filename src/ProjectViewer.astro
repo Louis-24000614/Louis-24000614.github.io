@@ -21,13 +21,11 @@ import { X } from 'lucide-astro';
     scroll.scrollTo(0, 0);
   }
 
-  const triggers = document.querySelectorAll<HTMLElement>('#projects button[data-full], #projects a[data-alt]');
+  const triggers = document.querySelectorAll<HTMLButtonElement>('#projects button[data-full]');
   for (const trigger of triggers) {
-    trigger.onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      image.alt = trigger.dataset.alt ?? trigger.querySelector('img')!.alt;
-      image.src = trigger instanceof HTMLAnchorElement ? trigger.href : trigger.dataset.full!;
+    trigger.onclick = () => {
+      image.alt = trigger.querySelector('img')!.alt;
+      image.src = trigger.dataset.full!;
       dialog.querySelector('b')!.textContent = trigger.dataset.title!;
       setZoom(false);
       dialog.showModal();

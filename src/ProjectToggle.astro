@@ -1,0 +1,50 @@
+---
+import { Layers, ChevronDown } from 'lucide-astro';
+
+interface Props { project: string }
+const { project } = Astro.props;
+---
+<button id={`${project}-toggle`} class="project-action" type="button" aria-controls={`${project}-details`} aria-expanded="false">
+  <Layers aria-hidden="true"/><span>See how it works</span><ChevronDown aria-hidden="true"/>
+</button>
+
+<script>
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>('#projects .project-action')) {
+    const details = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+    toggle.onclick = () => {
+      const opening = details.hidden;
+      details.hidden = !opening;
+      toggle.setAttribute('aria-expanded', String(opening));
+      toggle.querySelector('span')!.textContent = opening ? 'Hide details' : 'See how it works';
+      if (opening) {
+        details.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
+        if (innerHeight - details.getBoundingClientRect().top < Math.min(540, details.offsetHeight)) {
+          toggle.scrollIntoView({block: 'start'});
+        }
+      }
+    };
+    details.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        toggle.click();
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .project-action {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 15px; background:var(--blue); color:white; border-radius:9px;
+    font:650 15px/1.4 'DM Sans Variable',sans-serif; box-shadow:0 3px 8px #175dee18;
+  }
+  .project-action:hover { text-decoration:none; background:#104ecf }
+  .project-action :global(svg:last-child) { width:16px; height:16px }
+  .project-action[aria-expanded=true] :global(svg:last-child) { transform:rotate(180deg) }
+  @media(max-width:1040px) {
+    .project-action { font-size:14px; padding:10px 12px }
+  }
+  @media(max-width:680px) {
+    .project-action { width:100% }
+  }
+</style>
