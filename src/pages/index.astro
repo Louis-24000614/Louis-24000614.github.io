@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import louis from '../assets/louis.png';
 import ProjectGallery from '../ProjectGallery.astro';
 import RobotDetails from '../RobotDetails.astro';
+import ProjectViewer from '../ProjectViewer.astro';
 import Research from '../Research.astro';
 
 const github = 'https://github.com/Louis-24000614';
@@ -77,7 +78,7 @@ const github = 'https://github.com/Louis-24000614';
             <div><strong>National Third Prize</strong> · RoboCup China, RoboCup@Home</div>
           </div>
           <div class="repos">
-            <button id="robot-toggle" type="button" aria-controls="robot-details" aria-expanded="false">
+            <button id="robot-toggle" class="project-action" type="button" aria-controls="robot-details" aria-expanded="false">
               <Layers aria-hidden="true"/><span>See how it works</span><ChevronDown aria-hidden="true"/>
             </button>
             <a href="https://github.com/Island-Team/isos-aether"><CodeXml/>IslandOS</a>
@@ -96,10 +97,17 @@ const github = 'https://github.com/Louis-24000614';
             <span class="medal silver" aria-hidden="true">2</span>
             <div><strong>National Second Prize</strong> · China Robot and Artificial Intelligence Competition (CRAIC)</div>
           </div>
-          <div class="repos"><a href="https://github.com/Louis-24000614/Tea"><Github/>Tea on GitHub</a></div>
+          <div class="repos">
+            <a class="project-action" href="/robot/Tea.svg" aria-haspopup="dialog" data-title="Robotic Tea Pouring"
+              data-alt="RGB-D vision locates the tea set. Vosk and DeepSeek turn speech into a plan for timed pouring, a three-cup sweep or three learned nods.">
+              <Layers aria-hidden="true"/>System diagram
+            </a>
+            <a href="https://github.com/Louis-24000614/Tea"><Github/>Tea on GitHub</a>
+          </div>
         </div>
       </article>
     </section>
+    <ProjectViewer/>
     <Research/>
     <ArmLab/>
   </main>
@@ -125,21 +133,21 @@ const github = 'https://github.com/Louis-24000614';
 <style>
   #projects .home-robot { row-gap:0 }
   .home-robot p { text-wrap:pretty }
-  #robot-toggle {
+  .repos .project-action {
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
     padding:11px 15px; background:var(--blue); color:white; border-radius:9px;
     font:650 15px/1.4 'DM Sans Variable',sans-serif; box-shadow:0 3px 8px #175dee18;
   }
-  #robot-toggle:hover { background:#104ecf }
+  .repos .project-action:hover { text-decoration:none; background:#104ecf }
   #robot-toggle :global(svg:last-child) { width:16px; height:16px }
   #robot-toggle[aria-expanded=true] :global(svg:last-child) { transform:rotate(180deg) }
   @media(max-width:1040px) {
     .home-robot .repos { gap:12px 16px }
-    #robot-toggle { font-size:14px; padding:10px 12px }
+    .repos .project-action { font-size:14px; padding:10px 12px }
   }
   @media(max-width:680px) {
     #projects .home-robot { row-gap:18px }
     .home-robot .repos { justify-content:space-between }
-    #robot-toggle { width:100% }
+    .repos .project-action { width:100% }
   }
 </style>

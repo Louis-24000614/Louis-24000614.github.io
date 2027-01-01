@@ -1,0 +1,57 @@
+---
+import { X } from 'lucide-astro';
+---
+<dialog id="project-viewer" aria-labelledby="project-viewer-title">
+  <div class="lightbar">
+    <b id="project-viewer-title"></b>
+    <button type="button" class="zoom">Zoom in</button>
+    <button type="button" class="done">Close <X size={18}/></button>
+  </div>
+  <div class="scroll"><img alt="" /></div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#project-viewer')!;
+  const image = dialog.querySelector('img')!;
+  const scroll = dialog.querySelector<HTMLElement>('.scroll')!;
+  const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
+  function setZoom(magnified: boolean) {
+    scroll.classList.toggle('magnified', magnified);
+    zoom.textContent = magnified ? 'Fit image' : 'Zoom in';
+    scroll.scrollTo(0, 0);
+  }
+
+  const triggers = document.querySelectorAll<HTMLElement>('#projects button[data-full], #projects a[data-alt]');
+  for (const trigger of triggers) {
+    trigger.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      image.alt = trigger.dataset.alt ?? trigger.querySelector('img')!.alt;
+      image.src = trigger instanceof HTMLAnchorElement ? trigger.href : trigger.dataset.full!;
+      dialog.querySelector('b')!.textContent = trigger.dataset.title!;
+      setZoom(false);
+      dialog.showModal();
+    };
+  }
+  image.onclick = zoom.onclick = () => setZoom(!scroll.classList.contains('magnified'));
+  dialog.querySelector<HTMLButtonElement>('.done')!.onclick = () => dialog.close();
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+</script>
+
+<style>
+  .lightbar { display:flex; align-items:center }
+  button { display:inline-flex; align-items:center; gap:8px; background:transparent; font:600 15px/1.4 'DM Sans Variable',sans-serif }
+  button:focus-visible { outline:3px solid #79a7f5; outline-offset:3px }
+  dialog { padding:0; border:none; border-radius:12px; color:var(--ink); width:max-content; max-width:97vw; max-height:96dvh }
+  dialog::backdrop { background:#081732dc }
+  dialog .lightbar { padding:10px 15px; gap:15px }
+  .lightbar b { margin-right:auto; font-size:15px }
+  dialog button { padding:7px 8px; color:var(--blue); white-space:nowrap }
+  dialog .scroll { overflow:auto; background:#f4f8fd; max-height:calc(94dvh - 60px) }
+  dialog img { display:block; max-width:96vw; max-height:calc(94dvh - 60px); cursor:zoom-in; touch-action:pan-x pan-y pinch-zoom }
+  dialog .magnified img { width:max(175vw,1250px); height:auto; max-height:none; max-width:none; cursor:zoom-out }
+  @media(max-width:680px) {
+    dialog .lightbar { padding:7px 10px; gap:3px }
+    dialog button,.lightbar b { font-size:13px }
+  }
+</style>
