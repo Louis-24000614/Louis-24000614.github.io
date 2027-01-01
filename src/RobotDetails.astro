@@ -1,0 +1,272 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowUpRight, Expand, X } from 'lucide-astro';
+import competition from './assets/robot/robocup.jpg';
+import wave from './assets/robot/wave.png';
+import approach from './assets/robot/approach.png';
+import audio from './assets/robot/audio.png';
+import alert from './assets/robot/alert.png';
+import lie from './assets/robot/lie.png';
+import observe from './assets/robot/observe.png';
+import depth from './assets/robot/depth.png';
+import mask from './assets/robot/mask.png';
+import plan from './assets/robot/plan.png';
+import lift from './assets/robot/lift.png';
+
+const tabs = [
+  ['system', 'System diagram'],
+  ['interaction', 'Human interaction'],
+  ['litter', 'Litter handling'],
+];
+const interaction = [
+  {
+    image: wave, title: 'Recognize a wave',
+    text: 'IslandOS uses body keypoints from the wrist camera to confirm a registered resident’s wave in two frames.',
+  },
+  {
+    image: approach, title: 'Move closer',
+    text: 'The arm centers the resident in view. The X30 then approaches, aiming to stop about a meter away.',
+  },
+  {
+    image: audio, title: 'Ask and listen',
+    text: 'The robot asks, “How can I help?” It listens through the microphone on the arm and repeats the request for confirmation.',
+  },
+];
+const pickup = [
+  { image: lie, title: 'Lie down', detail: 'X30 base' },
+  { image: observe, title: 'Observation pose', detail: 'RM65-B arm' },
+  { image: depth, title: 'Look again', detail: 'Wrist RGB-D' },
+  { image: mask, title: 'Isolate the bottle', detail: 'YOLO11-seg' },
+  { image: plan, title: 'Plan the grasp', detail: '3D point cloud' },
+  { image: lift, title: 'Grip and lift', detail: 'Gripper' },
+];
+---
+<div id="robot-details" hidden>
+  <div role="tablist" aria-label="RoboCup@Home project details">
+    {tabs.map(([id, label], i) => (
+      <button type="button" role="tab" id={`tab-${id}`} aria-controls={`robot-${id}`}
+        aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>{label}</button>
+    ))}
+  </div>
+
+  <div role="tabpanel" id="robot-system" aria-labelledby="tab-system">
+    <button class="diagram" type="button" aria-haspopup="dialog" data-title="IslandOS" data-full="/robot/IslandOS.png">
+      <img width="1632" height="918" src="/robot/IslandOS-preview.png" loading="lazy" decoding="async"
+        alt="IslandOS coordinates vision, speech, the X30 base and the RM65-B arm. The head camera supports alerts, and a fresh wrist view guides grasping." />
+      <span>Enlarge diagram <Expand size={17}/></span>
+    </button>
+  </div>
+
+  <div role="tabpanel" id="robot-interaction" aria-labelledby="tab-interaction" hidden>
+    <div class="human">
+      <figure>
+        <button class="scene" type="button" aria-haspopup="dialog" aria-label="Enlarge the competition photograph"
+          data-title="RoboCup 2026" data-full={competition.src}>
+          <Image src={competition} width={1080} quality={85} loading="lazy"
+            alt="X30 and RM65-B in the home service arena at RoboCup China Open 2026." />
+          <span><Expand size={16}/></span>
+        </button>
+        <figcaption>Island Team at RoboCup China Open 2026</figcaption>
+      </figure>
+      <div class="story">
+        <h4>Responding to a wave</h4>
+        <ol>
+          {interaction.map(({image, title, text}) => (
+            <li>
+              <Image src={image} width={260} quality={88} loading="lazy" alt="" />
+              <div><h5>{title}</h5><p>{text}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="robot-litter" aria-labelledby="tab-litter" tabindex="0" hidden>
+    <div class="alert">
+      <div>
+        <h4>Spoken alert</h4>
+        <p>When the head camera detects the same type of litter in three consecutive frames, the robot announces what it sees and leaves the litter in place.</p>
+      </div>
+      <Image src={alert} width={680} quality={90} loading="lazy" alt="Three images of a bottle trigger a spoken alert through the speakers." />
+    </div>
+    <div class="pick">
+      <h4>Lie down and pick up litter</h4>
+      <p>Pickup starts with a separate request. IslandOS waits for the X30 to lie down before the arm moves. From its new viewpoint, the wrist camera captures a fresh depth image to locate the bottle in 3D.</p>
+      <ol>
+        {pickup.map(({image, title, detail}) => (
+          <li>
+            <Image src={image} width={360} quality={90} loading="lazy" alt="" />
+            <h5>{title}</h5>
+            <span>{detail}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <div class="source">
+    <span>Sensor views and motion are illustrative.</span>
+    <a href="/robot/IslandOS.pdf" target="_blank" rel="noopener">IslandOS architecture (PDF) <ArrowUpRight size={17}/></a>
+  </div>
+  <dialog aria-labelledby="robot-viewer-title">
+    <div class="lightbar">
+      <b id="robot-viewer-title"></b>
+      <button type="button" class="zoom">Zoom in</button>
+      <button type="button" class="done">Close <X size={18}/></button>
+    </div>
+    <div class="scroll"><img alt="" /></div>
+  </dialog>
+</div>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#robot-toggle')!;
+  const details = document.getElementById('robot-details')!;
+  const tabs = Array.from(details.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const dialog = details.querySelector('dialog')!;
+
+  function selectTab(selected: HTMLButtonElement) {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = !active;
+    }
+  }
+
+  toggle.onclick = () => {
+    const opening = details.hidden;
+    details.hidden = !opening;
+    toggle.setAttribute('aria-expanded', String(opening));
+    toggle.querySelector('span')!.textContent = opening ? 'Hide details' : 'See how it works';
+    if (opening) {
+      selectTab(tabs[0]);
+      if (innerHeight - details.getBoundingClientRect().top < 540) {
+        details.scrollIntoView({block: 'start'});
+      }
+    }
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.onclick = () => selectTab(tab);
+    tab.onkeydown = event => {
+      let next: number;
+      switch (event.key) {
+        case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+        case 'ArrowRight': next = (index + 1) % tabs.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = tabs.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      selectTab(tabs[next]);
+      tabs[next].focus();
+    };
+  });
+
+  const image = dialog.querySelector('img')!;
+  const scroll = dialog.querySelector<HTMLElement>('.scroll')!;
+  const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
+  function setZoom(magnified: boolean) {
+    scroll.classList.toggle('magnified', magnified);
+    zoom.textContent = magnified ? 'Fit image' : 'Zoom in';
+    scroll.scrollTo(0, 0);
+  }
+
+  for (const button of details.querySelectorAll<HTMLButtonElement>('[data-full]')) {
+    button.onclick = () => {
+      image.alt = button.querySelector('img')!.alt;
+      image.src = button.dataset.full!;
+      dialog.querySelector('b')!.textContent = button.dataset.title!;
+      setZoom(false);
+      dialog.showModal();
+    };
+  }
+  image.onclick = zoom.onclick = () => setZoom(!scroll.classList.contains('magnified'));
+  dialog.querySelector<HTMLButtonElement>('.done')!.onclick = () => dialog.close();
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+  details.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !dialog.open) {
+      toggle.click();
+      toggle.focus();
+    }
+  });
+</script>
+
+<style>
+  #robot-details { grid-column:1/-1; margin-top:22px; min-width:0 }
+  [role=tablist],.lightbar { display:flex; align-items:center }
+  [role=tablist] { gap:30px; border-bottom:1px solid #d6e2f2 }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:8px; color:var(--ink); font:600 15px/1.4 'DM Sans Variable',sans-serif; background:transparent }
+  button[role=tab] { padding:13px 0; color:#52647d; font-weight:650; font-size:17px; margin:0 0 -1px; border-bottom:3px solid transparent }
+  button[aria-selected=true] { color:var(--blue); border-color:var(--blue) }
+  button[role=tab]:hover,.diagram { color:var(--blue) }
+  .diagram { display:block; width:100%; margin:20px auto 14px; border:1px solid var(--line); border-radius:13px; overflow:hidden; cursor:zoom-in; text-align:right }
+  .diagram img { display:block; width:100%; height:auto }
+  .diagram span { display:flex; justify-content:flex-end; align-items:center; gap:7px; background:#f5f9ff; padding:9px 16px; font-size:14px }
+  .diagram:hover { border-color:#85b4ff }
+  ol,figure { padding:0; list-style:none; margin:0 }
+  h4 { font-size:23px; line-height:1.25; letter-spacing:-.7px; margin:0 0 8px }
+  h5 { font-size:16px; line-height:1.25; margin:0 0 4px; letter-spacing:-.26px }
+  p { font-size:15px; line-height:1.55; text-wrap:pretty }
+  .human { display:grid; grid-template-columns:42% 1fr; gap:4%; align-items:center; padding:24px 0 }
+  .scene { position:relative; cursor:zoom-in; display:block; overflow:hidden; width:100%; border-radius:13px }
+  .scene img { display:block; width:100%; height:auto; aspect-ratio:3996/2713 }
+  .scene span { display:grid; place-items:center; position:absolute; top:12px; right:12px; background:#102343af; color:white; border-radius:50%; padding:10px; width:36px; height:36px }
+  figcaption { font-size:14px; margin-top:8px; color:#465977; text-align:center }
+  .story li { display:grid; grid-template-columns:20% 1fr; gap:4%; align-items:center; padding:14px 0 }
+  .story li+li { border-top:1px solid #e5edf7 }
+  .story li:last-child { padding-bottom:0 }
+  .story img { width:100%; height:auto }
+  .story p { font-size:14.5px }
+  .source { border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-top:12px; color:#52647d; font-size:13px }
+  .source a { display:flex; align-items:center; gap:3px; font-size:14px }
+  .alert { display:grid; grid-template-columns:2fr 1fr; gap:7%; padding:20px 24px; align-items:center; background:#fff8ee; border-radius:13px; margin-top:24px }
+  .alert img { width:100%; max-width:305px; height:auto; justify-self:center }
+  .alert h4 { color:#9c4708 }
+  .pick { padding:22px 24px; background:#f3f8ff; border-radius:13px; margin:16px 0 22px }
+  .pick h4 { color:#194fba }
+  .pick ol { display:grid; grid-template-columns:repeat(6,1fr); gap:16px; margin-top:18px }
+  .pick li { text-align:center; position:relative; min-width:0 }
+  .pick img { width:90%; height:auto; aspect-ratio:1.32; object-fit:contain }
+  .pick h5 { font-size:15px; margin-bottom:0 }
+  .pick li span { color:#475d79; font-size:13.5px }
+  .pick li:not(:last-child)::after { content:'→'; position:absolute; right:-16px; top:23%; color:var(--blue); font-size:20px }
+  dialog { padding:0; border:none; border-radius:12px; color:var(--ink); width:max-content; max-width:97vw; max-height:96dvh }
+  dialog::backdrop { background:#081732dc }
+  dialog .lightbar { padding:10px 15px; gap:15px }
+  .lightbar b { margin-right:auto; font-size:15px }
+  dialog button { padding:7px 8px; color:var(--blue); white-space:nowrap }
+  dialog .scroll { overflow:auto; background:#f4f8fd; max-height:calc(94dvh - 60px) }
+  dialog img { display:block; max-width:96vw; max-height:calc(94dvh - 60px); cursor:zoom-in; touch-action:pan-x pan-y pinch-zoom }
+  dialog .magnified img { width:max(175vw,1250px); height:auto; max-height:none; max-width:none; cursor:zoom-out }
+  button:focus-visible,a:focus-visible { outline:3px solid #79a7f5; outline-offset:3px }
+  @media(max-width:1040px) {
+    .pick ol { grid-template-columns:repeat(3,1fr) }
+    .pick li:nth-child(3)::after { display:none }
+    .pick img { width:min(92%,175px) }
+  }
+  @media(max-width:840px) {
+    .human { grid-template-columns:1fr; gap:18px }
+    .human figure { max-width:530px; margin-inline:auto }
+    .story li { grid-template-columns:min(26%,112px) 1fr }
+    .alert { grid-template-columns:1fr; gap:12px }
+  }
+  @media(max-width:680px) {
+    #robot-details { margin-top:0 }
+    [role=tablist] { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:0; border-bottom:1px solid var(--line) }
+    button[role=tab] { font-size:clamp(13px,3.1vw,16px); padding:11px 3px; text-wrap:balance }
+    .diagram { margin:14px auto; border-radius:9px }
+    .human { padding:8px 0 18px }
+    figcaption { font-size:12.5px }
+    .alert,.pick { padding:17px 14px; margin:10px 0 15px }
+    .pick ol { grid-template-columns:repeat(2,1fr); gap:18px 16px }
+    .pick h5 { font-size:14px }
+    .pick li span { font-size:12.5px }
+    .pick li:nth-child(3)::after { display:block }
+    .pick li:nth-child(even)::after { display:none }
+    .source { font-size:12px }
+    dialog .lightbar { padding:7px 10px; gap:3px }
+    dialog button,.lightbar b { font-size:13px }
+  }
+  @media(max-width:375px) { button[role=tab] { padding-inline:10px }}
+</style>
